@@ -1,0 +1,139 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px 15px;
+    font-family: Arial, sans-serif;
+    background-color: #F7F2FB;
+    color: #4B3568;
+}
+
+.container {
+    width: 100%;
+    max-width: 450px;
+    margin: 20px auto;
+    padding: 30px;
+    background-color: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(75, 53, 104, 0.12);
+}
+
+h1 {
+    text-align: center;
+    color: #4B3568;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #777080;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+label {
+    display: block;
+    margin-top: 16px;
+    margin-bottom: 7px;
+    font-weight: bold;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #D8CBE5;
+    border-radius: 7px;
+    font-size: 15px;
+    outline: none;
+    background-color: white;
+}
+
+input:focus,
+select:focus {
+    border-color: #8061A5;
+    box-shadow: 0 0 4px rgba(128, 97, 165, 0.3);
+}
+
+.password-box {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.password-box input {
+    flex: 1;
+    min-width: 0;
+}
+
+.show-button {
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background-color: #E9DDF5;
+    color: #4B3568;
+    cursor: pointer;
+}
+
+.password-hint {
+    font-size: 12px;
+    color: #777080;
+    line-height: 1.5;
+}
+
+.google-button,
+.register-button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 18px;
+    border: none;
+    border-radius: 7px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.google-button {
+    background-color: #E9DDF5;
+    color: #4B3568;
+}
+
+.register-button {
+    background-color: #8061A5;
+    color: white;
+    font-weight: bold;
+}
+
+.google-button:hover {
+    background-color: #DCCBEF;
+}
+
+.register-button:hover {
+    background-color: #674B88;
+}
+
+.error-message {
+    padding: 12px;
+    background-color: #FCE8E8;
+    color: #A12B2B;
+    border-radius: 7px;
+    text-align: center;
+}
+
+.login-link {
+    margin-top: 22px;
+    text-align: center;
+    color: #777080;
+}
+
+.login-link a {
+    color: #8061A5;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.login-link a:hover {
+    text-decoration: underline;
+}

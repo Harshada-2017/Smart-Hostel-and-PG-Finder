@@ -1,0 +1,2 @@
+config/db.php
+# prevents your database credentials from being uploaded to github
