@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PG Hostel Finder</title>
+</head>
+<body>
+
+    <h1>Welcome to PG and Hostel Finder</h1>
+
+    <?php
+        echo "PHP is working successfully!";
+    ?>
+
+</body>
+</html>
