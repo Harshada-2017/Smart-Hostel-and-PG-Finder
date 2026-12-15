@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | PG Finder</title>
+
+    <link rel="stylesheet" href="../css/admin_dashboard.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="admin-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <h2>PG Finder</h2>
+
+        <p class="admin-label">ADMIN PANEL</p>
+
+        <nav>
+            <a href="admin_dashboard.php" class="active">Dashboard</a>
+
+            <a href="manage_users.php">Manage Users</a>
+
+            <a href="owner_verification.php">Owner Verification</a>
+
+            <a href="manage_properties.php">Manage Properties</a>
+
+            <a href="admin_logout.php" class="logout">Logout</a>
+        </nav>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <div class="top-header">
+
+            <h1>Dashboard Overview</h1>
+
+            <p>Welcome to PG Finder Admin Panel</p>
+
+        </div>
+
+
+        <!-- Dashboard Cards -->
+        <section class="dashboard-cards">
+
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <p>__TOTAL_USERS__</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Students</h3>
+                <p>__TOTAL_STUDENTS__</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Owners</h3>
+                <p>__TOTAL_OWNERS__</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Properties</h3>
+                <p>__TOTAL_PROPERTIES__</p>
+            </div>
+
+        </section>
+
+
+        <!-- Registration Graph -->
+        <section class="content-card">
+
+            <h2>User Registrations</h2>
+
+            <div class="chart-container">
+                <canvas id="registrationChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <!-- Recently Joined Users -->
+        <section class="content-card">
+
+            <h2>Recently Joined Users</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Role</th>
+                            <th>Registration Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="recentUsersTable">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- Database information passed from PHP to JavaScript -->
+<script>
+    window.registrationChartData = __DASHBOARD_DATA__;
+</script>
+
+<script src="../js/admin_dashboard.js"></script>
+
+</body>
+</html>
