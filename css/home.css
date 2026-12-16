@@ -1,0 +1,293 @@
+/* General Styling */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+  }
+
+html {
+scroll-behavior: smooth;
+}
+
+body {
+background-color: #F5F0FA;
+color: #51445E;
+}
+
+/* Navigation Bar */
+header {
+background-color: #FFFFFF;
+padding: 18px 6%;
+box-shadow: 0 2px 10px rgba(104, 69, 140, 0.08);
+}
+
+.navbar {
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+
+.logo {
+color: #68458C;
+font-size: 27px;
+font-weight: bold;
+text-decoration: none;
+}
+
+.nav-links {
+display: flex;
+align-items: center;
+gap: 25px;
+}
+
+.nav-links a {
+text-decoration: none;
+color: #51445E;
+font-size: 15px;
+transition: 0.3s;
+}
+
+.nav-links a:hover {
+color: #9670B8;
+}
+
+.nav-links .signup-btn {
+background-color: #9670B8;
+color: white;
+padding: 10px 20px;
+border-radius: 7px;
+}
+
+.signup-btn:hover {
+background-color: #79549C;
+}
+
+/* Hero Section */
+.hero {
+min-height: 430px;
+display: flex;
+align-items: center;
+padding: 70px 8%;
+background: linear-gradient(120deg, #E9DDF4, #F5F0FA);
+}
+
+.hero-content {
+max-width: 650px;
+}
+
+.welcome-text {
+color: #8960AC;
+font-weight: bold;
+letter-spacing: 2px;
+margin-bottom: 15px;
+}
+
+.hero h1 {
+color: #68458C;
+font-size: 46px;
+line-height: 1.2;
+margin-bottom: 20px;
+}
+
+.hero p {
+color: #81758D;
+font-size: 17px;
+line-height: 1.7;
+margin-bottom: 25px;
+}
+
+.primary-btn {
+display: inline-block;
+background-color: #9670B8;
+color: white;
+padding: 13px 25px;
+border-radius: 7px;
+text-decoration: none;
+transition: 0.3s;
+}
+
+.primary-btn:hover {
+background-color: #79549C;
+}
+
+/* Verified Listings */
+.verified {
+text-align: center;
+padding: 65px 8%;
+background-color: white;
+}
+
+.verified h2,
+.choose-us h2,
+.locations h2 {
+color: #68458C;
+font-size: 30px;
+margin-bottom: 18px;
+}
+
+.verified p {
+color: #81758D;
+line-height: 1.7;
+}
+
+/* Why Choose Us */
+.choose-us {
+padding: 65px 8%;
+text-align: center;
+}
+
+.choose-cards {
+display: flex;
+gap: 25px;
+margin-top: 35px;
+}
+
+.choose-card {
+flex: 1;
+background-color: white;
+padding: 35px 25px;
+border-radius: 12px;
+box-shadow: 0 4px 15px rgba(104, 69, 140, 0.08);
+}
+
+.choose-card h3 {
+color: #79549C;
+margin-bottom: 15px;
+}
+
+.choose-card p {
+color: #81758D;
+line-height: 1.6;
+}
+
+/* Popular Locations */
+.locations {
+background-color: white;
+padding: 65px 8%;
+text-align: center;
+}
+
+.location-list {
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+gap: 18px;
+margin-top: 30px;
+}
+
+.location-list span {
+background-color: #E9DDF4;
+color: #68458C;
+padding: 14px 25px;
+border-radius: 8px;
+}
+
+/* Owner Section */
+.owner-section {
+padding: 65px 8%;
+text-align: center;
+background-color: #E9DDF4;
+}
+
+.owner-section h2 {
+color: #68458C;
+font-size: 30px;
+margin-bottom: 15px;
+}
+
+.owner-section p {
+color: #81758D;
+margin-bottom: 25px;
+}
+
+/* Footer */
+footer {
+background-color: #68458C;
+color: white;
+text-align: center;
+padding: 35px 15px;
+}
+
+footer h2 {
+margin-bottom: 12px;
+}
+
+footer p {
+margin: 8px 0;
+}
+
+.copyright {
+font-size: 13px;
+margin-top: 20px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 900px) {
+.navbar {
+flex-direction: column;
+gap: 18px;
+}
+
+.nav-links {  
+    justify-content: center;  
+    flex-wrap: wrap;  
+    gap: 15px;  
+}  
+
+.hero h1 {  
+    font-size: 35px;  
+}  
+
+.choose-cards {  
+    flex-direction: column;  
+}
+
+}
+
+/* Mobile Responsive */
+@media (max-width: 500px) {
+
+    .hero {
+        padding: 55px 7%;
+    }
+
+    .hero h1 {
+        font-size: 30px;
+    }
+
+    .verified h2,
+    .choose-us h2,
+    .locations h2,
+    .owner-section h2 {
+        font-size: 25px;
+    }
+
+    .choose-cards {
+        flex-direction: column;
+    }
+
+    .location-list {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .location-list span {
+        width: 100%;
+        max-width: 300px;
+    }
+
+    .owner-section p {
+        font-size: 14px;
+    }
+
+    footer {
+        padding: 25px 10px;
+    }
+
+    footer h2 {
+        font-size: 22px;
+    }
+
+}

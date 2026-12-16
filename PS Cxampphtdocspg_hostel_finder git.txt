@@ -1,0 +1,42 @@
+PS C:\xampp\htdocs\pg_hostel_finder> git status
+On branch backend
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   backend/forgot_password.php
+        modified:   backend/login.php
+        modified:   backend/registration.php
+        modified:   backend/student_dashboard.php
+        modified:   css/forgot_password.css
+        modified:   css/login.css
+        modified:   css/registration.css
+        modified:   frontend/login.html
+        modified:   frontend/registration.html
+        modified:   js/login.js
+        modified:   js/registration.js
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        backend/add_property.php
+        backend/admin_dashboard.php
+        backend/enquiries.php
+        backend/logout.php
+        backend/owner_dashboard.php
+        backend/send_enquiry.php
+        backend/update_enquiry_status.php
+        composer.json
+        composer.lock
+        css/home.css
+        css/owner_dashboard.css
+        frontend/forgot_password.html
+        frontend/index.html
+        frontend/owner_dashboard.html
+        frontend/student_dashboard.php
+        js/forgot_password.js
+        js/home.js
+        js/owner_dashboard.js
+        uploads/
+        vendor/
+
+no changes added to commit (use "git add" and/or "git commit -a")
+PS C:\xampp\htdocs\pg_hostel_finder> 

@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard | PG Finder</title>
+
+    <link rel="stylesheet" href="../css/owner_dashboard.css">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <h2>PG Finder</h2>
+        <p class="sidebar-subtitle">Owner Panel</p>
+
+        <nav>
+            <a href="owner_dashboard.html" class="active">Dashboard</a>
+            <a href="../backend/my_properties.php">My Properties</a>
+            <a href="../Owner/add_property.html">Add Property</a>
+            <a href="../backend/enquiries.php">Enquiries</a>
+            <a href="../backend/owner_profile.php">My Profile</a>
+            <a href="../backend/logout.php">Logout</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Owner Dashboard</h1>
+                <p>Manage your properties in one place.</p>
+            </div>
+
+            <div class="owner-welcome">
+                Welcome, <span id="ownerName">Owner</span>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <h2>Hello, <span id="welcomeName">Owner</span>!</h2>
+            <p>Here's an overview of your property activities.</p>
+        </section>
+
+        <section class="stats-container">
+
+            <div class="stat-card">
+                <p>Total Properties</p>
+                <h2 id="totalProperties">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Total Listings</p>
+                <h2 id="totalListings">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Active Listings</p>
+                <h2 id="activeListings">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Pending Listings</p>
+                <h2 id="pendingListings">0</h2>
+            </div>
+
+        </section>
+
+        <section class="quick-actions">
+            <h2>Manage Your Account</h2>
+
+            <div class="action-container">
+
+                <a href="../backend/my_properties.php" class="action-card">
+                    <span>🏠</span>
+                    <h3>My Properties</h3>
+                    <p>View and manage your properties.</p>
+                </a>
+
+                <a href="../Owner/add_property.html" class="action-card">
+                    <span>➕</span>
+                    <h3>Add Property</h3>
+                    <p>Add a new PG or hostel listing.</p>
+                </a>
+
+                <a href="../backend/enquiries.php" class="action-card">
+                    <span>📩</span>
+                    <h3>Enquiries</h3>
+                    <p>View student enquiries.</p>
+                </a>
+
+                <a href="../backend/owner_profile.php" class="action-card">
+                    <span>👤</span>
+                    <h3>My Profile</h3>
+                    <p>View and update your profile.</p>
+                </a>
+
+            </div>
+        </section>
+
+        <section class="recent-section">
+            <div class="section-heading">
+                <h2>Recent Properties</h2>
+                <a href="../backend/my_properties.php">View All</a>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Property</th>
+                            <th>Location</th>
+                            <th>Type</th>
+                            <th>Monthly Rent</th>
+                            <th>Availability</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="propertyTable">
+                        <tr>
+                            <td colspan="7" class="message-cell">
+                                Loading properties...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="../js/owner_dashboard.js"></script>
+
+</body>
+</html>

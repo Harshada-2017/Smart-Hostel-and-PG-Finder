@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Property | PG Finder</title>
+
+    <link rel="stylesheet" href="../css/add_property.css">
+</head>
+<body>
+
+    <!-- Owner Dashboard Sidebar -->
+    <aside class="sidebar">
+
+        <h2>PG Finder</h2>
+        <p class="panel-name">Owner Panel</p>
+
+        <nav>
+            <a href="../frontend/owner_dashboard.html">Dashboard</a>
+            <a href="../backend/my_properties.php">My Properties</a>
+            <a href="add_property.html" class="active">Add Property</a>
+            <a href="../backend/enquiries.php">Enquiries</a>
+            <a href="../backend/owner_profile.php">My Profile</a>
+            <a href="../backend/logout.php">Logout</a>
+        </nav>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Page Heading -->
+        <header class="topbar">
+            <div>
+                <h1>Add New Property</h1>
+                <p>Add your PG or hostel details below.</p>
+            </div>
+        </header>
+
+        <!-- Property Form Container -->
+        <section class="property-form-container">
+
+            <div class="form-section">
+
+                <h2>Property Information</h2>
+
+                <form action="../backend/add_property.php"
+                      method="POST"
+                      enctype="multipart/form-data">
+
+                    <div class="form-grid">
+
+                        <!-- Property Name -->
+                        <div class="form-group">
+                            <label for="property_name">Property Name</label>
+                            <input type="text"
+                                   id="property_name"
+                                   name="property_name"
+                                   placeholder="Enter property name"
+                                   required>
+                        </div>
+
+                        <!-- Location -->
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <input type="text"
+                                   id="location"
+                                   name="location"
+                                   placeholder="Enter area or location"
+                                   required>
+                        </div>
+
+                        <!-- Full Address -->
+                        <div class="form-group full-width">
+                            <label for="full_address">Full Address</label>
+                            <textarea id="full_address"
+                                      name="full_address"
+                                      placeholder="Enter complete property address"
+                                      required></textarea>
+                        </div>
+
+                        <!-- Monthly Rent -->
+                        <div class="form-group">
+                            <label for="monthly_rent">Monthly Rent (₹)</label>
+                            <input type="number"
+                                   id="monthly_rent"
+                                   name="monthly_rent"
+                                   placeholder="Enter monthly rent"
+                                   min="1"
+                                   step="0.01"
+                                   required>
+                        </div>
+
+                        <!-- Room Type -->
+                        <div class="form-group">
+                            <label for="room_type">Room Type</label>
+                            <select id="room_type" name="room_type" required>
+                                <option value="">Select room type</option>
+                                <option value="Single">Single Sharing</option>
+                                <option value="Double">Double Sharing</option>
+                                <option value="Triple">Triple Sharing</option>
+                                <option value="Four Sharing">Four Sharing</option>
+                            </select>
+                        </div>
+
+                        <!-- Availability -->
+                        <div class="form-group">
+                            <label for="availability">Availability</label>
+                            <select id="availability"
+                                    name="availability"
+                                    required>
+                                <option value="">Select availability</option>
+                                <option value="Available">Available</option>
+                                <option value="Full">Full</option>
+                            </select>
+                        </div>
+
+                        <!-- Property Type -->
+                        <div class="form-group">
+                            <label for="property_type">Property Type</label>
+                            <select id="property_type"
+                                    name="property_type"
+                                    required>
+                                <option value="">Select property type</option>
+                                <option value="PG">PG</option>
+                                <option value="Hostel">Hostel</option>
+                            </select>
+                        </div>
+
+                        <!-- Contact -->
+                        <div class="form-group">
+                            <label for="contact">Contact Number</label>
+                            <input type="tel"
+                                   id="contact"
+                                   name="contact"
+                                   placeholder="Enter contact number"
+                                   required>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-group full-width">
+                            <label for="description">Description</label>
+                            <textarea id="description"
+                                      name="description"
+                                      placeholder="Describe your property and its features"
+                                      required></textarea>
+                        </div>
+
+                        <!-- Facilities -->
+                        <div class="form-group full-width">
+
+                            <label>Facilities</label>
+
+                            <div class="facilities-list">
+
+                                <label>
+                                    <input type="checkbox"
+                                           name="facilities[]"
+                                           value="Wi-Fi">
+                                    Wi-Fi
+                                </label>
+
+                                <label>
+                                    <input type="checkbox"
+                                           name="facilities[]"
+                                           value="Meals">
+                                    Meals
+                                </label>
+
+                                <label>
+                                    <input type="checkbox"
+                                           name="facilities[]"
+                                           value="Laundry">
+                                    Laundry
+                                </label>
+
+                                <label>
+                                    <input type="checkbox"
+                                           name="facilities[]"
+                                           value="AC">
+                                    AC
+                                </label>
+
+                                <label>
+                                    <input type="checkbox"
+                                           name="facilities[]"
+                                           value="Study Area">
+                                    Study Area
+                                </label>
+
+                            </div>
+                        </div>
+
+                        <!-- Cover Photo -->
+                        <div class="form-group full-width">
+
+                            <label>Cover Photo</label>
+
+                            <div class="photo-upload">
+                                <p>Upload the main property photo</p>
+
+                                <input type="file"
+                                       id="cover_photo"
+                                       name="cover_photo"
+                                       accept=".jpg,.jpeg,.png,.webp"
+                                       required>
+
+                                <img id="imagePreview"
+                                     src=""
+                                     alt="Cover photo preview">
+                            </div>
+
+                        </div>
+
+                        <!-- Additional Photos -->
+                        <div class="form-group full-width">
+
+                            <label>Additional Photos</label>
+
+                            <div class="photo-upload">
+                                <p>Upload additional property photos (optional)</p>
+
+                                <input type="file"
+                                       id="additional_photos"
+                                       name="additional_photos[]"
+                                       accept=".jpg,.jpeg,.png,.webp"
+                                       multiple>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="submit-btn">
+                        Add Property
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- JavaScript -->
+    <script src="../js/add_property.js"></script>
+
+</body>
+</html>

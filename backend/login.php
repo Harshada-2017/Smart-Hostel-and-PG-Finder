@@ -37,7 +37,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 exit();
             }
             elseif ($user['role'] == "owner") {
-                header("Location: owner_dashboard.php");
+                header("Location: ../frontend/owner_dashboard.html");
                 exit();
             }
 

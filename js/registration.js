@@ -1,4 +1,7 @@
+
+// Show or hide password
 function togglePassword(fieldId, button) {
+
     var passwordField = document.getElementById(fieldId);
 
     if (passwordField.type === "password") {
@@ -10,10 +13,37 @@ function togglePassword(fieldId, button) {
     }
 }
 
-// Display registration error
-const params = new URLSearchParams(window.location.search);
 
-if (params.get("error") === "1") {
-    document.getElementById("error-message").textContent =
-        "Registration failed. Please check your details and try again.";
-}
+// Wait until HTML is completely loaded
+document.addEventListener("DOMContentLoaded", function () {
+
+    const params = new URLSearchParams(window.location.search);
+
+    // Restore previously entered details
+    document.querySelector('input[name="name"]').value =
+        params.get("name") || "";
+
+    document.querySelector('input[name="email"]').value =
+        params.get("email") || "";
+
+    document.querySelector('input[name="phone"]').value =
+        params.get("phone") || "";
+
+    document.querySelector('select[name="role"]').value =
+        params.get("role") || "";
+
+
+    // Display error below the correct field
+    const field = params.get("field");
+    const error = params.get("error");
+
+    if (field && error) {
+
+        const errorElement = document.getElementById(field + "-error");
+
+        if (errorElement) {
+            errorElement.textContent = error;
+        }
+    }
+
+});

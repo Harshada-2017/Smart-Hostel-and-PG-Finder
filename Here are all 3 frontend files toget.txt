@@ -1,0 +1,768 @@
+Here are all **3 frontend files together** for your My Properties page. Your existing `backend/my_properties.php` remains unchanged.
+
+The files are:
+
+1. `Owner/my_properties.html`
+2. `css/my_properties.css`
+3. `js/my_properties.js`
+
+The JavaScript connects to your PHP, displays property cards, loads images, and handles Edit and Delete actions.
+
+## **1. Owner/my_properties.html**
+
+```
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Properties | PG Finder</title>
+
+    <link rel="stylesheet" href="../css/my_properties.css">
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h2>PG Finder</h2>
+            <p>Owner Panel</p>
+        </div>
+
+        <nav class="sidebar-menu">
+
+            <a href="../frontend/owner_dashboard.html">Dashboard</a>
+
+            <a href="my_properties.html" class="active">My Properties</a>
+
+            <a href="add_property.html">Add Property</a>
+
+            <a href="../backend/enquiries.php">Enquiries</a>
+
+            <a href="../backend/owner_profile.php">My Profile</a>
+
+            <a href="../backend/logout.php" class="logout">Logout</a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>My Properties</h1>
+                <p>Manage all your PG and hostel listings.</p>
+            </div>
+
+            <a href="add_property.html" class="add-btn">
+                + Add New Property
+            </a>
+
+        </header>
+
+
+        <section class="properties-section">
+
+            <div class="section-heading">
+                <h2>Your Listed Properties</h2>
+                <p>View, edit and manage your properties.</p>
+            </div>
+
+            <p id="loadingMessage" class="message">
+                Loading your properties...
+            </p>
+
+            <p id="errorMessage" class="error-message" hidden></p>
+
+            <div id="emptyMessage" class="empty-message" hidden>
+
+                <h3>No Properties Found</h3>
+
+                <p>You haven't added any properties yet.</p>
+
+                <a href="add_property.html" class="add-btn">
+                    Add Property
+                </a>
+
+            </div>
+
+            <div id="propertiesList" class="properties-list"></div>
+
+        </section>
+
+    </main>
+
+    <script src="../js/my_properties.js"></script>
+
+</body>
+</html>
+```
+
+## **2. css/my_properties.css**
+
+```
+/* General Reset */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f7f5fa;
+    color: #333;
+}
+
+
+/* Sidebar */
+
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    background-color: #6f4b8e;
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding: 25px 18px;
+    color: white;
+}
+
+.logo {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.logo h2 {
+    font-size: 25px;
+    margin-bottom: 6px;
+}
+
+.logo p {
+    font-size: 13px;
+    color: #e4d9ee;
+}
+
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sidebar-menu a {
+    text-decoration: none;
+    color: white;
+    padding: 13px 15px;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+.sidebar-menu a:hover,
+.sidebar-menu a.active {
+    background-color: #8c6bab;
+}
+
+.sidebar-menu .logout {
+    margin-top: 20px;
+}
+
+
+/* Main Content */
+
+.main-content {
+    margin-left: 250px;
+    padding: 30px;
+    min-height: 100vh;
+}
+
+
+/* Top Header */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+    gap: 20px;
+}
+
+.topbar h1 {
+    font-size: 28px;
+    color: #4c3264;
+    margin-bottom: 8px;
+}
+
+.topbar p {
+    color: #777;
+    font-size: 14px;
+}
+
+
+/* Buttons */
+
+.add-btn {
+    display: inline-block;
+    background-color: #6f4b8e;
+    color: white;
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    font-size: 14px;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.add-btn:hover {
+    background-color: #55366f;
+}
+
+
+/* Properties Section */
+
+.properties-section {
+    background-color: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+.section-heading {
+    margin-bottom: 25px;
+}
+
+.section-heading h2 {
+    color: #4c3264;
+    font-size: 21px;
+    margin-bottom: 8px;
+}
+
+.section-heading p {
+    color: #888;
+    font-size: 14px;
+}
+
+
+/* Property Grid */
+
+.properties-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 22px;
+}
+
+
+/* Messages */
+
+.message {
+    text-align: center;
+    padding: 30px;
+    color: #777;
+}
+
+.error-message {
+    padding: 15px;
+    color: #b42318;
+    background-color: #fee4e2;
+    border-radius: 7px;
+    margin-bottom: 15px;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 45px 20px;
+}
+
+.empty-message h3 {
+    color: #4c3264;
+    margin-bottom: 12px;
+}
+
+.empty-message p {
+    color: #777;
+    margin-bottom: 20px;
+}
+
+
+/* Property Card */
+
+.property-card {
+    border: 1px solid #e8e1ee;
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: white;
+    transition: 0.3s;
+}
+
+.property-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.property-image {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    background-color: #eee;
+}
+
+.property-details {
+    padding: 18px;
+}
+
+.property-details h3 {
+    color: #4c3264;
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+
+.property-details p {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 9px;
+    line-height: 1.5;
+}
+
+
+/* Status */
+
+.status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: capitalize;
+    margin: 8px 0 15px;
+}
+
+.status.pending {
+    background-color: #fff1d6;
+    color: #a66b00;
+}
+
+.status.approved,
+.status.active {
+    background-color: #e1f5e8;
+    color: #237a43;
+}
+
+
+/* Property Images */
+
+.additional-images {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    margin-top: 10px;
+}
+
+.additional-images img {
+    width: 65px;
+    height: 55px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+
+/* Action Buttons */
+
+.property-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.edit-btn,
+.delete-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.edit-btn {
+    background-color: #6f4b8e;
+    color: white;
+}
+
+.edit-btn:hover {
+    background-color: #55366f;
+}
+
+.delete-btn {
+    background-color: #ffe5e5;
+    color: #c62828;
+}
+
+.delete-btn:hover {
+    background-color: #ffd0d0;
+}
+
+
+/* Responsive Design */
+
+@media (max-width: 768px) {
+
+    .sidebar {
+        width: 190px;
+        padding: 20px 12px;
+    }
+
+    .main-content {
+        margin-left: 190px;
+        padding: 20px;
+    }
+
+    .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+}
+
+@media (max-width: 550px) {
+
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 15px;
+    }
+
+    .properties-list {
+        grid-template-columns: 1fr;
+    }
+
+}
+```
+
+## **3. js/my_properties.js**
+
+```
+// Get HTML elements
+
+const propertiesList = document.getElementById("propertiesList");
+
+const loadingMessage = document.getElementById("loadingMessage");
+
+const emptyMessage = document.getElementById("emptyMessage");
+
+const errorMessage = document.getElementById("errorMessage");
+
+
+// Load properties when page opens
+
+document.addEventListener("DOMContentLoaded", loadProperties);
+
+
+// =====================================
+// FETCH OWNER PROPERTIES
+// =====================================
+
+async function loadProperties() {
+
+    loadingMessage.hidden = false;
+
+    emptyMessage.hidden = true;
+
+    errorMessage.hidden = true;
+
+    propertiesList.innerHTML = "";
+
+    try {
+
+        const response = await fetch("../backend/my_properties.php");
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(data.message || "Unable to load properties.");
+
+        }
+
+        loadingMessage.hidden = true;
+
+        if (data.properties.length === 0) {
+
+            emptyMessage.hidden = false;
+
+            return;
+
+        }
+
+        data.properties.forEach(property => {
+
+            displayProperty(property);
+
+        });
+
+    } catch (error) {
+
+        loadingMessage.hidden = true;
+
+        errorMessage.textContent = error.message;
+
+        errorMessage.hidden = false;
+
+    }
+
+}
+
+
+// =====================================
+// DISPLAY PROPERTY CARD
+// =====================================
+
+function displayProperty(property) {
+
+    const card = document.createElement("div");
+
+    card.className = "property-card";
+
+
+    // Property cover image
+
+    const image = document.createElement("img");
+
+    image.className = "property-image";
+
+    image.src = property.image_url
+        ? "../" + property.image_url
+        : "../images/default-property.jpg";
+
+    image.alt = property.property_name;
+
+    image.onerror = function () {
+        this.onerror = null;
+        this.src = "../images/default-property.jpg";
+    };
+
+
+    // Property details
+
+    const details = document.createElement("div");
+
+    details.className = "property-details";
+
+
+    const title = document.createElement("h3");
+
+    title.textContent = property.property_name;
+
+
+    const location = document.createElement("p");
+
+    location.textContent = "Location: " + property.location;
+
+
+    const rent = document.createElement("p");
+
+    rent.textContent = "Monthly Rent: ₹" + property.monthly_rent;
+
+
+    const type = document.createElement("p");
+
+    type.textContent = "Property Type: " + property.property_type;
+
+
+    const room = document.createElement("p");
+
+    room.textContent = "Room Type: " + property.room_type;
+
+
+    const availability = document.createElement("p");
+
+    availability.textContent = "Availability: " + property.availability;
+
+
+    const status = document.createElement("span");
+
+    status.className = "status " + (property.status || "pending").toLowerCase();
+
+    status.textContent = property.status || "Pending";
+
+
+    // Additional images
+
+    const additionalImages = document.createElement("div");
+
+    additionalImages.className = "additional-images";
+
+    if (Array.isArray(property.additional_images)) {
+
+        property.additional_images.forEach(path => {
+
+            const extraImage = document.createElement("img");
+
+            extraImage.src = "../" + path;
+
+            extraImage.alt = "Property image";
+
+            extraImage.onerror = function () {
+                this.style.display = "none";
+            };
+
+            additionalImages.appendChild(extraImage);
+
+        });
+
+    }
+
+
+    // Action buttons
+
+    const actions = document.createElement("div");
+
+    actions.className = "property-actions";
+
+
+    const editButton = document.createElement("button");
+
+    editButton.className = "edit-btn";
+
+    editButton.textContent = "Edit";
+
+    editButton.addEventListener("click", function () {
+
+        window.location.href =
+            "add_property.html?id=" + encodeURIComponent(property.accommodation_id);
+
+    });
+
+
+    const deleteButton = document.createElement("button");
+
+    deleteButton.className = "delete-btn";
+
+    deleteButton.textContent = "Delete";
+
+    deleteButton.addEventListener("click", function () {
+
+        deleteProperty(property.accommodation_id);
+
+    });
+
+
+    actions.appendChild(editButton);
+
+    actions.appendChild(deleteButton);
+
+
+    // Add all elements to card
+
+    details.appendChild(title);
+
+    details.appendChild(location);
+
+    details.appendChild(rent);
+
+    details.appendChild(type);
+
+    details.appendChild(room);
+
+    details.appendChild(availability);
+
+    details.appendChild(status);
+
+    details.appendChild(additionalImages);
+
+    details.appendChild(actions);
+
+
+    card.appendChild(image);
+
+    card.appendChild(details);
+
+
+    propertiesList.appendChild(card);
+
+}
+
+
+// =====================================
+// DELETE PROPERTY
+// =====================================
+
+async function deleteProperty(accommodationId) {
+
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this property? This action cannot be undone."
+    );
+
+    if (!confirmDelete) {
+
+        return;
+
+    }
+
+    try {
+
+        const response = await fetch("../backend/my_properties.php", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                accommodation_id: accommodationId
+
+            })
+
+        });
+
+
+        const data = await response.json();
+
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(data.message || "Unable to delete property.");
+
+        }
+
+
+        alert("Property deleted successfully.");
+
+        loadProperties();
+
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+}
+```
+
+## **Important before testing**
+
+There are two things to finish:
+
+1. **Edit:** The button opens `add_property.html?id=...`, but your Add Property PHP/JavaScript must support loading and updating an existing property. That functionality is not implemented by these three files alone.
+2. **Images:** The fallback image `../images/default-property.jpg` must exist, or the browser will show a broken image if a property has no cover photo.
+
+Your existing PHP deletion code is connected, but don't test Delete on your actual properties until we've confirmed the behavior and backed up the database.
+
+**Save all three files first.** Then we can test loading the three existing properties without deleting or modifying any records.

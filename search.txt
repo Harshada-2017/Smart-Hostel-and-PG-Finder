@@ -1,0 +1,1367 @@
+search
+
+html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Search Properties | StayFinder</title>
+
+    <link rel="stylesheet" href="../css/student_dashboard.css">
+    <link rel="stylesheet" href="../css/search.css">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <h2>StayFinder</h2>
+
+            <nav>
+                <a href="student_dashboard.php">Dashboard</a>
+                <a href="search.html" class="active">Search</a>
+                <a href="student_profile.php">My Profile</a>
+                <a href="saved.html">Saved</a>
+                <a href="enquiry.html">Enquiry</a>
+                <a href="../backend/logout.php">Logout</a>
+            </nav>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Page Heading -->
+            <header class="top-header">
+                <h2>Find Your Perfect Stay</h2>
+                <p>Search PGs and Hostels in Pune according to your preferences.</p>
+            </header>
+
+            <!-- Search Filters -->
+            <section class="search-section">
+
+                <form id="propertySearchForm">
+
+                    <!-- Location -->
+                    <div class="form-group">
+                        <label for="location">Location</label>
+
+                        <input
+                            type="text"
+                            id="location"
+                            name="location"
+                            placeholder="📍 Enter location in Pune"
+                            autocomplete="off"
+                        >
+
+                        <div id="locationSuggestions"></div>
+                    </div>
+
+                    <!-- Property Type -->
+                    <div class="form-group">
+
+                        <label>Property Type</label>
+
+                        <div class="checkbox-group">
+
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="property_type[]"
+                                    value="PG"
+                                >
+                                PG
+                            </label>
+
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="property_type[]"
+                                    value="Hostel"
+                                >
+                                Hostel
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Room Type -->
+                    <div class="form-group">
+
+                        <label for="room_type">Room Type</label>
+
+                        <select id="room_type" name="room_type">
+
+                            <option value="">Select Room Type</option>
+                            <option value="Single">Single</option>
+                            <option value="Double">Double</option>
+                            <option value="Sharing">Sharing</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- Facilities -->
+                    <div class="form-group">
+
+                        <label>Facilities</label>
+
+                        <div class="checkbox-group">
+
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="facilities[]"
+                                    value="Wi-Fi"
+                                >
+                                Wi-Fi
+                            </label>
+
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="facilities[]"
+                                    value="Meals"
+                                >
+                                Meals
+                            </label>
+
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="facilities[]"
+                                    value="Laundry"
+                                >
+                                Laundry
+                            </label>
+
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="facilities[]"
+                                    value="AC"
+                                >
+                                AC
+                            </label>
+
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    name="facilities[]"
+                                    value="Study Area"
+                                >
+                                Study Area
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Search Button -->
+                    <button type="submit">
+                        Search Properties
+                    </button>
+
+                    <button type="reset" id="clearFilters">
+                        Clear Filters
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- Search Results -->
+            <section class="results-section">
+
+                <h2>Matching Properties</h2>
+
+                <div id="propertyResults">
+
+                    <p>Apply your filters to find matching properties.</p>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="../js/search.js"></script>
+
+</body>
+</html>
+
+
+/* Search Filters Section */
+#propertySearchForm {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* Individual Filter Groups */
+#propertySearchForm .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Filter Labels */
+#propertySearchForm .form-group > label {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+}
+
+/* Location Input and Room Type */
+#propertySearchForm input[type="text"],
+#propertySearchForm select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+/* Input Focus */
+#propertySearchForm input[type="text"]:focus,
+#propertySearchForm select:focus {
+    border-color: #7652c8;
+}
+
+/* Checkbox Layout */
+#propertySearchForm .checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px 25px;
+}
+
+/* Individual Checkbox */
+#propertySearchForm .checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* Checkbox Color */
+#propertySearchForm input[type="checkbox"] {
+    accent-color: #7652c8;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+/* Search and Clear Buttons */
+#propertySearchForm button {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    background-color: #7652c8;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+/* Button Hover */
+#propertySearchForm button:hover {
+    background-color: #6040a8;
+}
+
+/* Clear Button */
+#clearFilters {
+    background-color: #777 !important;
+}
+
+#clearFilters:hover {
+    background-color: #555 !important;
+}
+
+/* Search Results Section */
+.results-section {
+    margin-top: 30px;
+}
+
+.results-section h2 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+/* Location Suggestions */
+#locationSuggestions {
+    background-color: white;
+    border-radius: 8px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.location-suggestion {
+    padding: 10px 12px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+}
+
+.location-suggestion:hover {
+    background-color: #f2edff;
+}
+search.css
+
+
+
+
+// Get HTML elements
+const locationInput = document.getElementById("location");
+const suggestionsBox = document.getElementById("locationSuggestions");
+const searchForm = document.getElementById("propertySearchForm");
+const resultsBox = document.getElementById("propertyResults");
+
+// Store all Pune locations
+let locations = [];
+
+
+// 1. Load Pune locations from PHP
+fetch("../backend/get_locations.php")
+    .then(response => response.json())
+    .then(data => {
+        locations = data;
+    })
+    .catch(error => {
+        console.error("Error loading locations:", error);
+    });
+
+
+// 2. Show location suggestions while typing
+locationInput.addEventListener("input", function () {
+
+    const enteredLocation = locationInput.value.trim().toLowerCase();
+
+    suggestionsBox.innerHTML = "";
+
+    if (enteredLocation === "") {
+        return;
+    }
+
+    const matchingLocations = locations.filter(location =>
+        location.toLowerCase().includes(enteredLocation)
+    );
+
+    matchingLocations.forEach(location => {
+
+        const suggestion = document.createElement("div");
+
+        suggestion.className = "location-suggestion";
+        suggestion.textContent = location;
+
+        // Select the clicked location
+        suggestion.addEventListener("click", function () {
+
+            locationInput.value = location;
+            suggestionsBox.innerHTML = "";
+
+        });
+
+        suggestionsBox.appendChild(suggestion);
+
+    });
+
+});
+
+
+// 3. Search properties when form is submitted
+searchForm.addEventListener("submit", function (event) {
+
+    event.preventDefault();
+
+    suggestionsBox.innerHTML = "";
+
+    const formData = new FormData(searchForm);
+
+    resultsBox.innerHTML = "<p>Searching properties...</p>";
+
+    fetch("../backend/search_properties.php", {
+        method: "POST",
+        body: formData
+    })
+
+    .then(response => {
+
+        if (!response.ok) {
+            throw new Error("Unable to search properties.");
+        }
+
+        return response.json();
+
+    })
+
+    .then(properties => {
+
+        displayProperties(properties);
+
+    })
+
+    .catch(error => {
+
+        console.error("Search error:", error);
+
+        resultsBox.innerHTML =
+            "<p>Something went wrong. Please try again.</p>";
+
+    });
+
+});
+
+
+// 4. Display matching properties
+function displayProperties(properties) {
+
+    resultsBox.innerHTML = "";
+
+    if (properties.error) {
+        resultsBox.textContent = properties.error;
+        return;
+    }
+
+    if (properties.length === 0) {
+
+        resultsBox.innerHTML =
+            "<p>No matching properties found.</p>";
+
+        return;
+    }
+
+    properties.forEach(property => {
+
+        const card = document.createElement("div");
+
+        card.className = "property-card";
+
+        const name = document.createElement("h3");
+        name.textContent = property.property_name;
+
+        const location = document.createElement("p");
+        location.textContent = "Location: " + property.location;
+
+        const type = document.createElement("p");
+        type.textContent = "Type: " + property.property_type;
+
+        const room = document.createElement("p");
+        room.textContent = "Room: " + property.room_type;
+
+        const rent = document.createElement("p");
+        rent.textContent = "Monthly Rent: ₹" + property.monthly_rent;
+
+        const availability = document.createElement("p");
+        availability.textContent =
+            "Availability: " + property.availability;
+
+        card.appendChild(name);
+        card.appendChild(location);
+        card.appendChild(type);
+        card.appendChild(room);
+        card.appendChild(rent);
+        card.appendChild(availability);
+
+        // Display property image if available
+        if (property.property_image) {
+
+            const image = document.createElement("img");
+
+            image.src = "../" + property.property_image;
+            image.alt = property.property_name;
+
+            card.appendChild(image);
+
+        }
+
+        resultsBox.appendChild(card);
+
+    });
+
+}
+
+
+// 5. Clear filters and search results
+searchForm.addEventListener("reset", function () {
+
+    suggestionsBox.innerHTML = "";
+
+    resultsBox.innerHTML =
+        "<p>Apply your filters to find matching properties.</p>";
+
+});
+search.js
+
+search.html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Search Properties | StayFinder</title>
+
+    <link rel="stylesheet" href="../css/student_dashboard.css">
+    <link rel="stylesheet" href="../css/search.css">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>StayFinder</h2>
+
+        <nav>
+            <a href="student_dashboard.php">Dashboard</a>
+            <a href="search.html" class="active">Search</a>
+            <a href="student_profile.php">My Profile</a>
+            <a href="saved.html">Saved</a>
+            <a href="enquiry.html">Enquiry</a>
+            <a href="../backend/logout.php">Logout</a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="top-header">
+            <h2>Find Your Perfect Stay</h2>
+            <p>Search PGs and Hostels in Pune according to your preferences.</p>
+        </header>
+
+        <!-- Search Filters -->
+        <section class="search-section">
+
+            <form id="propertySearchForm">
+
+                <!-- Location -->
+                <div class="form-group">
+                    <label for="location">Location</label>
+
+                    <input
+                        type="text"
+                        id="location"
+                        name="location"
+                        placeholder="📍 Enter location in Pune"
+                        autocomplete="off"
+                    >
+
+                    <div id="locationSuggestions"></div>
+                </div>
+
+                <!-- Property Type -->
+                <div class="form-group">
+                    <label>Property Type</label>
+
+                    <div class="checkbox-group">
+                        <label>
+                            <input type="checkbox" name="property_type[]" value="PG">
+                            PG
+                        </label>
+
+                        <label>
+                            <input type="checkbox" name="property_type[]" value="Hostel">
+                            Hostel
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Room Type -->
+                <div class="form-group">
+                    <label for="room_type">Room Type</label>
+
+                    <select id="room_type" name="room_type">
+                        <option value="">Select Room Type</option>
+                        <option value="Single">Single</option>
+                        <option value="Double">Double</option>
+                        <option value="Sharing">Sharing</option>
+                    </select>
+                </div>
+
+                <!-- Facilities -->
+                <div class="form-group">
+                    <label>Facilities</label>
+
+                    <div class="checkbox-group">
+                        <label>
+                            <input type="checkbox" name="facilities[]" value="Wi-Fi">
+                            Wi-Fi
+                        </label>
+
+                        <label>
+                            <input type="checkbox" name="facilities[]" value="Meals">
+                            Meals
+                        </label>
+
+                        <label>
+                            <input type="checkbox" name="facilities[]" value="Laundry">
+                            Laundry
+                        </label>
+
+                        <label>
+                            <input type="checkbox" name="facilities[]" value="AC">
+                            AC
+                        </label>
+
+                        <label>
+                            <input type="checkbox" name="facilities[]" value="Study Area">
+                            Study Area
+                        </label>
+                    </div>
+                </div>
+
+                <div class="search-buttons">
+                    <button type="submit">Search Properties</button>
+                    <button type="reset" id="clearFilters">Clear Filters</button>
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- Search Results -->
+        <section class="results-section">
+
+            <h2>Matching Properties</h2>
+
+            <div id="propertyResults">
+                <p>Apply your filters to find matching properties.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="../js/search.js"></script>
+
+</body>
+</html>
+search.css
+
+/* ==============================
+   SEARCH FILTER SECTION
+============================== */
+
+.search-section {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+#propertySearchForm {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+#propertySearchForm .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#propertySearchForm .form-group > label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+}
+
+#propertySearchForm input[type="text"],
+#propertySearchForm select,
+.enquiry-form input,
+.enquiry-form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+#propertySearchForm input:focus,
+#propertySearchForm select:focus,
+.enquiry-form input:focus,
+.enquiry-form textarea:focus {
+    border-color: #7652c8;
+}
+
+/* Checkboxes */
+
+.checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px 25px;
+}
+
+.checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.checkbox-group input {
+    accent-color: #7652c8;
+}
+
+/* Search Buttons */
+
+.search-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.search-buttons button,
+.enquiry-form button {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #7652c8;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.search-buttons button:hover,
+.enquiry-form button:hover {
+    background: #6040a8;
+}
+
+#clearFilters {
+    background: #777;
+}
+
+#clearFilters:hover {
+    background: #555;
+}
+
+/* Location Suggestions */
+
+#locationSuggestions {
+    background: white;
+    border-radius: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 5;
+}
+
+.location-suggestion {
+    padding: 10px 12px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+}
+
+.location-suggestion:hover {
+    background: #f2edff;
+}
+
+/* ==============================
+   SEARCH RESULTS
+============================== */
+
+.results-section {
+    margin-top: 30px;
+}
+
+.results-section h2 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+/* Property Card */
+
+.property-card {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.9fr) minmax(280px, 1.1fr);
+    gap: 22px;
+    background: white;
+    padding: 22px;
+    margin-bottom: 25px;
+    border-radius: 14px;
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.07);
+}
+
+/* Property Image */
+
+.property-image {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+/* Property Information */
+
+.property-details h3 {
+    color: #6040a8;
+    font-size: 21px;
+    margin: 0 0 12px;
+}
+
+.property-details p {
+    color: #555;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 7px 0;
+}
+
+.availability-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #e8f7ed;
+    color: #248448;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.property-rent {
+    color: #6040a8 !important;
+    font-size: 18px !important;
+    font-weight: 700;
+}
+
+.property-facilities {
+    margin-top: 12px;
+}
+
+/* ==============================
+   ENQUIRY FORM
+============================== */
+
+.enquiry-form {
+    background: #f8f5ff;
+    padding: 18px;
+    border-radius: 12px;
+    margin-top: 18px;
+}
+
+.enquiry-form h4 {
+    color: #6040a8;
+    font-size: 17px;
+    margin: 0 0 15px;
+}
+
+.enquiry-form .form-group {
+    margin-bottom: 13px;
+}
+
+.enquiry-form label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 7px;
+}
+
+.enquiry-form textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.enquiry-form button {
+    width: 100%;
+    margin-top: 5px;
+}
+
+.enquiry-message {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+============================== */
+
+@media (max-width: 900px) {
+    .property-card {
+        grid-template-columns: 1fr;
+    }
+
+    .property-image {
+        height: 250px;
+    }
+}
+
+@media (max-width: 500px) {
+    .search-section {
+        padding: 16px;
+    }
+
+    .property-card {
+        padding: 15px;
+    }
+
+    .search-buttons {
+        flex-direction: column;
+    }
+
+    .search-buttons button {
+        width: 100%;
+    }
+}
+search.js
+
+// ========================================
+// GET HTML ELEMENTS
+// ========================================
+
+const locationInput = document.getElementById("location");
+const suggestionsBox = document.getElementById("locationSuggestions");
+const searchForm = document.getElementById("propertySearchForm");
+const resultsBox = document.getElementById("propertyResults");
+
+
+// Store all Pune locations
+let locations = [];
+
+
+// ========================================
+// 1. LOAD PUNE LOCATIONS
+// ========================================
+
+fetch("../backend/get_locations.php")
+    .then(response => response.json())
+    .then(data => {
+        locations = data;
+    })
+    .catch(error => {
+        console.error("Error loading locations:", error);
+    });
+
+
+// ========================================
+// 2. SHOW LOCATION SUGGESTIONS
+// ========================================
+
+locationInput.addEventListener("input", function () {
+
+    const enteredLocation = locationInput.value.trim().toLowerCase();
+
+    suggestionsBox.innerHTML = "";
+
+    if (enteredLocation === "") {
+        return;
+    }
+
+    const matchingLocations = locations.filter(location =>
+        location.toLowerCase().includes(enteredLocation)
+    );
+
+    matchingLocations.forEach(location => {
+
+        const suggestion = document.createElement("div");
+
+        suggestion.className = "location-suggestion";
+        suggestion.textContent = location;
+
+        suggestion.addEventListener("click", function () {
+
+            locationInput.value = location;
+            suggestionsBox.innerHTML = "";
+
+        });
+
+        suggestionsBox.appendChild(suggestion);
+
+    });
+
+});
+
+
+// ========================================
+// 3. SEARCH PROPERTIES
+// ========================================
+
+searchForm.addEventListener("submit", function (event) {
+
+    event.preventDefault();
+
+    suggestionsBox.innerHTML = "";
+
+    const formData = new FormData(searchForm);
+
+    resultsBox.textContent = "Searching properties...";
+
+    fetch("../backend/search_properties.php", {
+        method: "POST",
+        body: formData
+    })
+
+    .then(response => {
+
+        if (!response.ok) {
+            throw new Error("Unable to search properties. Please login again.");
+        }
+
+        return response.json();
+
+    })
+
+    .then(properties => {
+
+        if (properties.error) {
+            throw new Error(properties.error);
+        }
+
+        displayProperties(properties);
+
+    })
+
+    .catch(error => {
+
+        console.error("Search error:", error);
+
+        resultsBox.textContent = error.message;
+
+    });
+
+});
+
+
+// ========================================
+// 4. DISPLAY PROPERTY CARDS
+// ========================================
+
+function displayProperties(properties) {
+
+    resultsBox.innerHTML = "";
+
+    if (!Array.isArray(properties)) {
+        resultsBox.textContent = "Unable to display properties.";
+        return;
+    }
+
+    if (properties.length === 0) {
+
+        resultsBox.textContent = "No matching properties found.";
+
+        return;
+    }
+
+    properties.forEach(property => {
+
+        // Main property card
+        const card = document.createElement("div");
+        card.className = "property-card";
+
+
+        // Property details section
+        const details = document.createElement("div");
+        details.className = "property-details";
+
+
+        // Property image
+        if (property.property_image) {
+
+            const image = document.createElement("img");
+
+            image.className = "property-image";
+            image.src = "../" + property.property_image;
+            image.alt = property.property_name;
+
+            details.appendChild(image);
+
+        }
+
+
+        // Property name
+        const name = document.createElement("h3");
+        name.textContent = property.property_name;
+
+        details.appendChild(name);
+
+
+        // Availability
+        const availability = document.createElement("span");
+
+        availability.className = "availability-badge";
+        availability.textContent = property.availability;
+
+        details.appendChild(availability);
+
+
+        // Property location
+        addPropertyDetail(details, "📍 Location: ", property.location);
+
+
+        // Property type
+        addPropertyDetail(details, "🏠 Property Type: ", property.property_type);
+
+
+        // Room type
+        addPropertyDetail(details, "🛏 Room Type: ", property.room_type);
+
+
+        // Monthly rent
+        const rent = document.createElement("p");
+
+        rent.className = "property-rent";
+        rent.textContent = "₹" + property.monthly_rent + " / month";
+
+        details.appendChild(rent);
+
+
+        // Full address
+        addPropertyDetail(details, "📌 Full Address: ", property.full_address);
+
+
+        // Contact
+        addPropertyDetail(details, "📞 Contact: ", property.contact);
+
+
+        // Facilities
+        addPropertyDetail(details, "✨ Facilities: ", property.facilities);
+
+
+        // Enquiry form
+        const enquiryForm = createEnquiryForm(property.accommodation_id);
+
+        details.appendChild(enquiryForm);
+
+
+        // Add details to card
+        card.appendChild(details);
+
+        resultsBox.appendChild(card);
+
+    });
+
+}
+
+
+// ========================================
+// 5. ADD PROPERTY INFORMATION
+// ========================================
+
+function addPropertyDetail(container, label, value) {
+
+    const paragraph = document.createElement("p");
+
+    paragraph.textContent = label + (value || "Not provided");
+
+    container.appendChild(paragraph);
+
+}
+
+
+// ========================================
+// 6. CREATE ENQUIRY FORM
+// ========================================
+
+function createEnquiryForm(accommodationId) {
+
+    const form = document.createElement("form");
+
+    form.className = "enquiry-form";
+
+
+    // Property ID
+    const propertyId = document.createElement("input");
+
+    propertyId.type = "hidden";
+    propertyId.name = "accommodation_id";
+    propertyId.value = accommodationId;
+
+    form.appendChild(propertyId);
+
+
+    // Form heading
+    const heading = document.createElement("h4");
+
+    heading.textContent = "Send Enquiry";
+
+    form.appendChild(heading);
+
+
+    // Message field
+    const messageGroup = document.createElement("div");
+
+    messageGroup.className = "form-group";
+
+    const messageLabel = document.createElement("label");
+
+    messageLabel.textContent = "Your Message";
+
+    const messageInput = document.createElement("textarea");
+
+    messageInput.name = "message";
+    messageInput.placeholder = "Write your enquiry here...";
+    messageInput.required = true;
+
+    messageGroup.appendChild(messageLabel);
+    messageGroup.appendChild(messageInput);
+
+    form.appendChild(messageGroup);
+
+
+    // Appointment date
+    const dateGroup = document.createElement("div");
+
+    dateGroup.className = "form-group";
+
+    const dateLabel = document.createElement("label");
+
+    dateLabel.textContent = "Preferred Appointment Date";
+
+    const dateInput = document.createElement("input");
+
+    dateInput.type = "date";
+    dateInput.name = "appointment_date";
+    dateInput.min = getTodayDate();
+    dateInput.required = true;
+
+    dateGroup.appendChild(dateLabel);
+    dateGroup.appendChild(dateInput);
+
+    form.appendChild(dateGroup);
+
+
+    // Appointment time
+    const timeGroup = document.createElement("div");
+
+    timeGroup.className = "form-group";
+
+    const timeLabel = document.createElement("label");
+
+    timeLabel.textContent = "Preferred Appointment Time";
+
+    const timeInput = document.createElement("input");
+
+    timeInput.type = "time";
+    timeInput.name = "appointment_time";
+    timeInput.required = true;
+
+    timeGroup.appendChild(timeLabel);
+    timeGroup.appendChild(timeInput);
+
+    form.appendChild(timeGroup);
+
+
+    // Send button
+    const sendButton = document.createElement("button");
+
+    sendButton.type = "submit";
+    sendButton.textContent = "Send Enquiry";
+
+    form.appendChild(sendButton);
+
+
+    // Response message
+    const responseMessage = document.createElement("p");
+
+    responseMessage.className = "enquiry-message";
+
+    form.appendChild(responseMessage);
+
+
+    // Submit enquiry
+    form.addEventListener("submit", function (event) {
+
+        event.preventDefault();
+
+        const enquiryData = new FormData(form);
+
+        sendButton.disabled = true;
+        sendButton.textContent = "Sending...";
+
+        responseMessage.textContent = "";
+
+
+        fetch("../backend/send_enquiry.php", {
+            method: "POST",
+            body: enquiryData
+        })
+
+        .then(response => response.text())
+
+        .then(data => {
+
+            responseMessage.textContent = data;
+
+            if (data.toLowerCase().includes("successfully")) {
+
+                form.reset();
+
+            }
+
+        })
+
+        .catch(error => {
+
+            console.error("Enquiry error:", error);
+
+            responseMessage.textContent =
+                "Unable to send enquiry. Please try again.";
+
+        })
+
+        .finally(() => {
+
+            sendButton.disabled = false;
+            sendButton.textContent = "Send Enquiry";
+
+        });
+
+    });
+
+
+    return form;
+
+}
+
+
+// ========================================
+// 7. GET TODAY'S DATE
+// ========================================
+
+function getTodayDate() {
+
+    const today = new Date();
+
+    const year = today.getFullYear();
+
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+
+}
+
+
+// ========================================
+// 8. CLEAR FILTERS
+// ========================================
+
+searchForm.addEventListener("reset", function () {
+
+    suggestionsBox.innerHTML = "";
+
+    resultsBox.textContent =
+        "Apply your filters to find matching properties.";
+
+});

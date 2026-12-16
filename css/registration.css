@@ -23,6 +23,21 @@ body {
     box-shadow: 0 5px 25px rgba(106, 76, 147, 0.12);
 }
 
+/* Back to Home */
+.back-home {
+    display: inline-block;
+    color: #8960AC;
+    text-decoration: none;
+    font-weight: 600;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.back-home:hover {
+    color: #68458C;
+    text-decoration: underline;
+}
+
 h1 {
     text-align: center;
     color: #68458C;
@@ -144,4 +159,10 @@ a:hover {
         width: 90%;
         padding: 25px;
     }
+}
+.field-error {
+    color: red;
+    font-size: 13px;
+    margin-top: 4px;
+    margin-bottom: 10px;
 }

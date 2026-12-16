@@ -1,2 +1,11 @@
 config/db.php
 # prevents your database credentials from being uploaded to github
+
+# Database credentials
+config/db.php
+
+# Composer dependencies
+/vendor/
+
+# Temporary files
+*.log

@@ -1,28 +1,29 @@
 
+// Show and Hide Password
 function togglePassword() {
-    const password = document.getElementById("password");
-    const button = document.querySelector(".show-button");
+    const passwordField = document.getElementById("password");
+    const showButton = document.querySelector(".show-button");
 
-    if (password.type === "password") {
-        password.type = "text";
-        button.textContent = "Hide";
+    if (passwordField.type === "password") {
+        passwordField.type = "text";
+        showButton.textContent = "Hide";
     } else {
-        password.type = "password";
-        button.textContent = "Show";
+        passwordField.type = "password";
+        showButton.textContent = "Show";
     }
 }
 
+// Display Login Error Messages
 const params = new URLSearchParams(window.location.search);
 const error = params.get("error");
-
 const errorMessage = document.getElementById("error-message");
 
-if (error === "empty") {
-    errorMessage.textContent = "Please enter email and password.";
-} else if (error === "email") {
-    errorMessage.textContent = "Please enter a valid email.";
-} else if (error === "invalid") {
-    errorMessage.textContent = "Incorrect email or password.";
-} else if (error === "role") {
-    errorMessage.textContent = "Invalid user role.";
+if (errorMessage) {
+    if (error === "empty") {
+        errorMessage.textContent = "Please enter your email and password.";
+    } else if (error === "invalid") {
+        errorMessage.textContent = "Incorrect email or password. Please try again.";
+    } else if (error === "inactive") {
+        errorMessage.textContent = "Your account is not active.";
+    }
 }

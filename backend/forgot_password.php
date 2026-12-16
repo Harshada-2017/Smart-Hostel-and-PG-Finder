@@ -1,43 +1,119 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Forgot Password | PG Hostel Finder</title>
-    <link rel="stylesheet" href="css/forgot_password.css">
-</head>
+<?php
 
-<body>
+session_start();
 
-    <div class="container">
+include "../config/db.php";
 
-        <div class="icon">🔐</div>
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: ../frontend/forgot_password.html");
+    exit();
+}
 
-        <h2>Forgot Password?</h2>
+$email = trim($_POST['email'] ?? '');
+$phone = trim($_POST['phone'] ?? '');
+$password = $_POST['password'] ?? '';
+$confirm_password = $_POST['confirm_password'] ?? '';
 
-        <p>
-            Don't worry! It happens to everyone.
-            Enter your registered email address
-            to reset your password.
-        </p>
+// Check empty fields
+if (
+    empty($email) ||
+    empty($phone) ||
+    empty($password) ||
+    empty($confirm_password)
+) {
+    header("Location: ../frontend/forgot_password.html?status=error");
+    exit();
+}
 
-        <form action="" method="POST">
+// Validate email
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    header("Location: ../frontend/forgot_password.html?status=error");
+    exit();
+}
 
-            <input
-                type="email"
-                name="email"
-                placeholder="Enter your registered email"
-                required
-            >
+// Validate phone number
+if (!preg_match('/^[6-9][0-9]{9}$/', $phone)) {
+    header("Location: ../frontend/forgot_password.html?status=error");
+    exit();
+}
 
-            <button type="submit">
-                Send Reset Link
-            </button>
+// Check password requirements
+if (
+    strlen($password) < 8 ||
+    !preg_match('/[A-Z]/', $password) ||
+    !preg_match('/[a-z]/', $password) ||
+    !preg_match('/[0-9]/', $password) ||
+    !preg_match('/[^A-Za-z0-9]/', $password)
+) {
+    header("Location: ../frontend/forgot_password.html?status=password");
+    exit();
+}
 
-        </form>
+// Confirm passwords
+if ($password !== $confirm_password) {
+    header("Location: ../frontend/forgot_password.html?status=mismatch");
+    exit();
+}
 
-        <a href="login.php">← Back to Login</a>
+// Find user using email and phone
+$sql = "SELECT user_id FROM users WHERE email = ? AND phone = ?";
 
-    </div>
+$stmt = mysqli_prepare($conn, $sql);
 
-</body>
-</html>
+if (!$stmt) {
+    header("Location: ../frontend/forgot_password.html?status=error");
+    exit();
+}
+
+mysqli_stmt_bind_param($stmt, "ss", $email, $phone);
+mysqli_stmt_execute($stmt);
+
+$result = mysqli_stmt_get_result($stmt);
+
+if ($user = mysqli_fetch_assoc($result)) {
+
+    // Hash the new password
+    $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+
+    // Update password
+    $update_sql = "UPDATE users SET password = ? WHERE user_id = ?";
+
+    $update_stmt = mysqli_prepare($conn, $update_sql);
+
+    if ($update_stmt) {
+
+        mysqli_stmt_bind_param(
+            $update_stmt,
+            "si",
+            $hashed_password,
+            $user['user_id']
+        );
+
+        if (mysqli_stmt_execute($update_stmt)) {
+
+            mysqli_stmt_close($update_stmt);
+            mysqli_stmt_close($stmt);
+
+            header("Location: ../frontend/forgot_password.html?status=success");
+            exit();
+
+        }
+
+        mysqli_stmt_close($update_stmt);
+    }
+
+} else {
+
+    mysqli_stmt_close($stmt);
+
+    header("Location: ../frontend/forgot_password.html?status=notfound");
+    exit();
+}
+
+mysqli_stmt_close($stmt);
+
+header("Location: ../frontend/forgot_password.html?status=error");
+exit();
+
+?>
