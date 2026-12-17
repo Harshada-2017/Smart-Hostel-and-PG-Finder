@@ -1,0 +1,56 @@
+
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>My Properties | PGFinder</title>
+        <link rel="stylesheet" href="../css/my_properties.css">
+    </head>
+    <body>
+
+        <div class="sidebar">
+        <h2>PG Finder</h2>
+        <p class="sidebar-heading">Owner Panel</p>
+
+        <a href="owner_dashboard.html">Dashboard</a>
+        <a href="my_properties.html" class="active">My Properties</a>
+        <a href="../Owner/add_property.html">Add Property</a>
+        <a href="../backend/enquiries.php">Enquiries</a>
+        <a href="../backend/owner_profile.php">My Profile</a>
+        <a href="../backend/logout.php">Logout</a>
+    </div>
+
+        <main class="main-content">
+            <div class="page-container">
+
+                <header class="page-header">
+                    <div>
+                        <h1>My Properties</h1>
+                        <p>Manage all the properties you have listed.</p>
+                    </div>
+
+                    <a href="add_property.html" class="add-btn">
+                        + Add New Property
+                    </a>
+                </header>
+
+                <div class="property-summary">
+                    <div>
+                        <h3 id="propertyCount">0</h3>
+                        <p>Total Properties</p>
+                    </div>
+                </div>
+
+                <div id="message" class="message">
+                    Loading your properties...
+                </div>
+
+                <div id="propertiesContainer" class="properties-container"></div>
+
+            </div>
+        </main>
+
+        <script src="../js/my_properties.js"></script>
+    </body>
+    </html>
