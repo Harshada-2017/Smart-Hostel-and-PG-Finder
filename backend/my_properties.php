@@ -52,13 +52,17 @@ try {
 
     $owner_id = (int) $owner['owner_id'];
 
+
     // =====================================
     // DELETE PROPERTY
     // =====================================
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-        $data = json_decode(file_get_contents("php://input"), true);
+        $data = json_decode(
+            file_get_contents("php://input"),
+            true
+        );
 
         $accommodation_id = isset($data['accommodation_id'])
             ? (int) $data['accommodation_id']
@@ -68,7 +72,8 @@ try {
             throw new Exception("Invalid property ID.");
         }
 
-        // Verify property belongs to logged-in owner
+
+        // Verify property belongs to logged-in owner.
 
         $sql = "SELECT accommodation_id
                 FROM accommodation
@@ -87,13 +92,15 @@ try {
             throw new Exception("Property not found.");
         }
 
+
         // =====================================
         // COLLECT IMAGE PATHS
         // =====================================
 
         $image_paths = [];
 
-        // Cover image
+
+        // Get cover images.
 
         $sql = "SELECT image_url
                 FROM listing
@@ -111,11 +118,13 @@ try {
             if (!empty($row['image_url'])) {
                 $image_paths[] = $row['image_url'];
             }
+
         }
 
         $stmt->close();
 
-        // Additional images
+
+        // Get additional images.
 
         $sql = "SELECT image_path
                 FROM listing_images
@@ -132,9 +141,11 @@ try {
             if (!empty($row['image_path'])) {
                 $image_paths[] = $row['image_path'];
             }
+
         }
 
         $stmt->close();
+
 
         // =====================================
         // DELETE DATABASE RECORDS
@@ -144,7 +155,7 @@ try {
 
         try {
 
-            // Delete recommendation records first
+            // Delete recommendation records.
 
             $sql = "DELETE FROM recommendation
                     WHERE accommodation_id = ?";
@@ -154,7 +165,8 @@ try {
             $stmt->execute();
             $stmt->close();
 
-            // Delete additional image records
+
+            // Delete additional image records.
 
             $sql = "DELETE FROM listing_images
                     WHERE accommodation_id = ?";
@@ -164,7 +176,8 @@ try {
             $stmt->execute();
             $stmt->close();
 
-            // Delete listing records
+
+            // Delete listing records.
 
             $sql = "DELETE FROM listing
                     WHERE accommodation_id = ?
@@ -175,7 +188,8 @@ try {
             $stmt->execute();
             $stmt->close();
 
-            // Delete accommodation record
+
+            // Delete accommodation record.
 
             $sql = "DELETE FROM accommodation
                     WHERE accommodation_id = ?
@@ -198,7 +212,9 @@ try {
             $conn->rollback();
 
             throw $e;
+
         }
+
 
         // =====================================
         // DELETE UPLOADED IMAGE FILES
@@ -230,8 +246,11 @@ try {
                 if (is_file($file)) {
                     unlink($file);
                 }
+
             }
+
         }
+
 
         echo json_encode([
             "success" => true,
@@ -239,10 +258,12 @@ try {
         ]);
 
         exit();
+
     }
 
+
     // =====================================
-    // FETCH OWNER'S PROPERTIES
+    // CHECK REQUEST METHOD
     // =====================================
 
     if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
@@ -255,9 +276,16 @@ try {
         ]);
 
         exit();
+
     }
 
+
+    // =====================================
+    // FETCH OWNER'S PROPERTIES
+    // =====================================
+
     $sql = "SELECT
+
                 a.accommodation_id,
                 a.property_name,
                 a.location,
@@ -268,6 +296,7 @@ try {
                 a.property_type,
                 a.facilities,
                 a.contact,
+
                 l.listing_id,
                 l.description,
                 l.status,
@@ -276,34 +305,55 @@ try {
             FROM accommodation a
 
             LEFT JOIN listing l
-                ON a.accommodation_id = l.accommodation_id
-                AND l.owner_id = a.owner_id
+
+                ON l.listing_id = (
+
+                    SELECT MAX(l2.listing_id)
+
+                    FROM listing l2
+
+                    WHERE l2.accommodation_id = a.accommodation_id
+                    AND l2.owner_id = a.owner_id
+
+                )
 
             WHERE a.owner_id = ?
 
             ORDER BY a.accommodation_id DESC";
 
+
     $stmt = $conn->prepare($sql);
+
     $stmt->bind_param("i", $owner_id);
+
     $stmt->execute();
 
     $result = $stmt->get_result();
 
     $properties = [];
 
+
+    // =====================================
+    // FETCH PROPERTY DETAILS AND IMAGES
+    // =====================================
+
     while ($row = $result->fetch_assoc()) {
 
-        // Fetch additional images
+        $accommodation_id = (int) $row['accommodation_id'];
+
+
+        // Fetch additional images.
 
         $image_sql = "SELECT image_path
+
                       FROM listing_images
+
                       WHERE accommodation_id = ?";
 
         $image_stmt = $conn->prepare($image_sql);
 
-        $accommodation_id = (int) $row['accommodation_id'];
-
         $image_stmt->bind_param("i", $accommodation_id);
+
         $image_stmt->execute();
 
         $image_result = $image_stmt->get_result();
@@ -311,7 +361,13 @@ try {
         $images = [];
 
         while ($image = $image_result->fetch_assoc()) {
-            $images[] = $image['image_path'];
+
+            if (!empty($image['image_path'])) {
+
+                $images[] = $image['image_path'];
+
+            }
+
         }
 
         $row['additional_images'] = $images;
@@ -319,17 +375,22 @@ try {
         $properties[] = $row;
 
         $image_stmt->close();
+
     }
 
     $stmt->close();
 
+
     // =====================================
-    // SEND DATA TO JAVASCRIPT
+    // SEND RESPONSE TO JAVASCRIPT
     // =====================================
 
     echo json_encode([
+
         "success" => true,
+
         "properties" => $properties
+
     ]);
 
 } catch (Throwable $e) {
@@ -337,10 +398,14 @@ try {
     http_response_code(500);
 
     echo json_encode([
+
         "success" => false,
+
         "message" => "Unable to process your property request."
+
     ]);
 
 }
 
 ?>
+
