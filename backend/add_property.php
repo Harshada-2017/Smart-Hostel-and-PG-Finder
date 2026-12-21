@@ -1,38 +1,69 @@
 
 <?php
+
 session_start();
+
 require_once "../config/db.php";
 
-// Check owner login
+// =====================================
+// CHECK OWNER LOGIN
+// =====================================
+
 if (
     !isset($_SESSION['user_id']) ||
     !isset($_SESSION['role']) ||
-    $_SESSION['role'] != 'owner'
+    $_SESSION['role'] !== 'owner'
 ) {
     header("Location: ../frontend/login.html");
     exit();
 }
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+// =====================================
+// CHECK POST REQUEST
+// =====================================
+
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: ../Owner/add_property.html");
+    exit();
+}
+
+$uploaded_files = [];
+$conn->begin_transaction();
+
+try {
+
+    // =====================================
+    // GET OWNER ID
+    // =====================================
 
     $user_id = $_SESSION['user_id'];
 
-    // Get owner ID
-    $sql = "SELECT owner_id FROM owner WHERE user_id = ?";
-    $stmt = $conn->prepare($sql);
+    $stmt = $conn->prepare(
+        "SELECT owner_id FROM owner WHERE user_id = ?"
+    );
+
     $stmt->bind_param("i", $user_id);
     $stmt->execute();
 
-    $result = $stmt->get_result();
-    $owner = $result->fetch_assoc();
+    $owner_result = $stmt->get_result();
 
-    if (!$owner) {
-        die("Owner not found.");
+    if ($owner_result->num_rows === 0) {
+        throw new Exception("Owner details not found.");
     }
 
+    $owner = $owner_result->fetch_assoc();
     $owner_id = $owner['owner_id'];
 
-    // Get form details
+    $stmt->close();
+
+    // =====================================
+    // GET FORM DATA
+    // =====================================
+
+    $accommodation_id = !empty($_POST['accommodation_id'])
+        ? (int) $_POST['accommodation_id']
+        : 0;
+
     $property_name = trim($_POST['property_name'] ?? '');
     $location = trim($_POST['location'] ?? '');
     $full_address = trim($_POST['full_address'] ?? '');
@@ -43,242 +74,293 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $contact = trim($_POST['contact'] ?? '');
     $description = trim($_POST['description'] ?? '');
 
-    // Check required fields
+    $facilities_array = $_POST['facilities'] ?? [];
+
+    // =====================================
+    // VALIDATE REQUIRED FIELDS
+    // =====================================
+
     if (
-        $property_name == '' ||
-        $location == '' ||
-        $full_address == '' ||
-        $monthly_rent == '' ||
-        $room_type == '' ||
-        $availability == '' ||
-        $property_type == '' ||
-        $contact == '' ||
-        $description == ''
+        $property_name === '' ||
+        $location === '' ||
+        $full_address === '' ||
+        $monthly_rent === '' ||
+        $room_type === '' ||
+        $availability === '' ||
+        $property_type === '' ||
+        $contact === '' ||
+        $description === ''
     ) {
-        die("Please fill in all required fields.");
+        throw new Exception("Please fill all required fields.");
     }
 
-    // Check database column lengths
-    if (
-        strlen($property_name) > 100 ||
-        strlen($location) > 100 ||
-        strlen($room_type) > 50 ||
-        strlen($availability) > 20 ||
-        strlen($property_type) > 50 ||
-        strlen($contact) > 15
-    ) {
-        die("One or more fields are too long.");
-    }
-
-    // Validate property type
-    $allowed_property_types = ["PG", "Hostel"];
-
-    if (!in_array($property_type, $allowed_property_types, true)) {
-        die("Invalid property type.");
-    }
-
-    // Validate rent
     if (
         !is_numeric($monthly_rent) ||
         !is_finite((float)$monthly_rent) ||
-        (float)$monthly_rent <= 0 ||
-        (float)$monthly_rent > 99999999.99
+        (float)$monthly_rent <= 0
     ) {
-        die("Please enter a valid rent amount.");
+        throw new Exception("Please enter a valid monthly rent.");
     }
 
-    // Validate contact number
-    $contact = preg_replace('/[\s-]/', '', $contact);
-
-    if (!preg_match('/^\+?[0-9]{10,15}$/', $contact)) {
-        die("Please enter a valid contact number.");
+    if (!preg_match('/^[7-9][0-9]{9}$/', $contact)) {
+        throw new Exception("Please enter a valid 10-digit contact number and contact number should start with 7,8,9.");
     }
 
-    // Validate facilities
+    if (!in_array($property_type, ['PG', 'Hostel'], true)) {
+        throw new Exception("Invalid property type.");
+    }
+
+    if (!in_array($availability, ['Available', 'Full'], true)) {
+        throw new Exception("Invalid availability.");
+    }
+
     $allowed_facilities = [
-        "Wi-Fi",
-        "Meals",
-        "Laundry",
-        "AC",
-        "Study Area"
+        'Wi-Fi',
+        'Meals',
+        'Laundry',
+        'AC',
+        'Study Area'
     ];
 
-    $selected_facilities = $_POST['facilities'] ?? [];
-
-    if (!is_array($selected_facilities)) {
-        die("Invalid facilities selection.");
-    }
-
-    foreach ($selected_facilities as $facility) {
+    foreach ($facilities_array as $facility) {
         if (!in_array($facility, $allowed_facilities, true)) {
-            die("Invalid facility selected.");
+            throw new Exception("Invalid facility selected.");
         }
     }
 
-    $facilities = implode(", ", array_unique($selected_facilities));
+    $facilities = implode(", ", $facilities_array);
 
-    // Check duplicate property for the same owner
+    // =====================================
+    // CHECK PROPERTY OWNERSHIP WHEN EDITING
+    // =====================================
+
+    $existing_property = null;
+    $old_image_path = "";
+
+    if ($accommodation_id > 0) {
+
+        $stmt = $conn->prepare(
+            "SELECT accommodation_id
+             FROM accommodation
+             WHERE accommodation_id = ? AND owner_id = ?"
+        );
+
+        $stmt->bind_param(
+            "ii",
+            $accommodation_id,
+            $owner_id
+        );
+
+        $stmt->execute();
+
+        $property_result = $stmt->get_result();
+
+        if ($property_result->num_rows === 0) {
+            throw new Exception("Property not found or access denied.");
+        }
+
+        $stmt->close();
+
+        // =====================================
+        // GET LATEST LISTING AND CHECK STATUS
+        // =====================================
+
+        $stmt = $conn->prepare(
+            "SELECT listing_id, image_url, status
+             FROM listing
+             WHERE accommodation_id = ? AND owner_id = ?
+             ORDER BY listing_id DESC
+             LIMIT 1"
+        );
+
+        $stmt->bind_param(
+            "ii",
+            $accommodation_id,
+            $owner_id
+        );
+
+        $stmt->execute();
+
+        $listing_result = $stmt->get_result();
+        $existing_property = $listing_result->fetch_assoc();
+
+        $stmt->close();
+
+        // =====================================
+        // PREVENT EDITING REMOVED PROPERTY
+        // =====================================
+
+        if (
+            $existing_property &&
+            strtolower($existing_property['status']) === 'removed'
+        ) {
+            throw new Exception(
+                "This property has been removed by the administrator. You cannot edit it."
+            );
+        }
+
+        if ($existing_property) {
+            $old_image_path = $existing_property['image_url'] ?? "";
+        }
+    }
+
+    // =====================================
+    // CHECK DUPLICATE PROPERTY
+    // =====================================
+
     $sql = "SELECT accommodation_id
             FROM accommodation
             WHERE owner_id = ?
             AND LOWER(property_name) = LOWER(?)
             AND LOWER(full_address) = LOWER(?)";
 
-    $stmt = $conn->prepare($sql);
-
-    $stmt->bind_param(
-        "iss",
-        $owner_id,
-        $property_name,
-        $full_address
-    );
-
-    $stmt->execute();
-    $result = $stmt->get_result();
-
-    if ($result->num_rows > 0) {
-        die("You have already added this property at this address.");
+    if ($accommodation_id > 0) {
+        $sql .= " AND accommodation_id != ?";
     }
 
-    // Allowed image types
+    $stmt = $conn->prepare($sql);
+
+    if ($accommodation_id > 0) {
+        $stmt->bind_param(
+            "issi",
+            $owner_id,
+            $property_name,
+            $full_address,
+            $accommodation_id
+        );
+    } else {
+        $stmt->bind_param(
+            "iss",
+            $owner_id,
+            $property_name,
+            $full_address
+        );
+    }
+
+    $stmt->execute();
+
+    if ($stmt->get_result()->num_rows > 0) {
+        throw new Exception("This property already exists.");
+    }
+
+    $stmt->close();
+
+    // =====================================
+    // VALIDATE COVER PHOTO
+    // =====================================
+
+    $image_path = $old_image_path;
+
+    $upload_directory = "../uploads/properties/";
+
     $allowed_types = [
         'image/jpeg' => 'jpg',
         'image/png' => 'png',
         'image/webp' => 'webp'
     ];
 
-    // Check cover photo
-    if (
-        !isset($_FILES['cover_photo']) ||
-        $_FILES['cover_photo']['error'] == UPLOAD_ERR_NO_FILE
-    ) {
-        die("Please upload a cover photo.");
+    $cover_uploaded = isset($_FILES['cover_photo']) &&
+        $_FILES['cover_photo']['error'] !== UPLOAD_ERR_NO_FILE;
+
+    if ($accommodation_id === 0 && !$cover_uploaded) {
+        throw new Exception("Please upload a cover photo.");
     }
 
-    if ($_FILES['cover_photo']['error'] != UPLOAD_ERR_OK) {
-        die("There was an error uploading the cover photo.");
+    if (!is_dir($upload_directory)) {
+        if (!mkdir($upload_directory, 0777, true)) {
+            throw new Exception("Unable to create upload folder.");
+        }
     }
 
-    if (
-        $_FILES['cover_photo']['size'] <= 0 ||
-        $_FILES['cover_photo']['size'] > 5 * 1024 * 1024
-    ) {
-        die("Cover photo must not exceed 5 MB.");
+    if ($cover_uploaded) {
+
+        if ($_FILES['cover_photo']['error'] !== UPLOAD_ERR_OK) {
+            throw new Exception("Cover photo upload failed.");
+        }
+
+        if ($_FILES['cover_photo']['size'] > 5 * 1024 * 1024) {
+            throw new Exception("Cover photo must be less than 5 MB.");
+        }
+
+        $file_tmp = $_FILES['cover_photo']['tmp_name'];
+
+        $mime_type = mime_content_type($file_tmp);
+
+        if (!isset($allowed_types[$mime_type])) {
+            throw new Exception("Only JPG, PNG and WEBP photos are allowed.");
+        }
+
+        $file_extension = $allowed_types[$mime_type];
+
+        $file_name = "property_" .
+                     bin2hex(random_bytes(16)) .
+                     "." . $file_extension;
+
+        $image_path = "uploads/properties/" . $file_name;
+
+        $destination = $upload_directory . $file_name;
+
+        if (!move_uploaded_file($file_tmp, $destination)) {
+            throw new Exception("Unable to upload cover photo.");
+        }
+
+        $uploaded_files[] = $destination;
     }
 
-    // Check actual cover photo type
-    $file_info = finfo_open(FILEINFO_MIME_TYPE);
+    // =====================================
+    // VALIDATE ADDITIONAL PHOTOS
+    // =====================================
 
-    if ($file_info === false) {
-        die("Could not check the uploaded image.");
-    }
-
-    $file_type = finfo_file(
-        $file_info,
-        $_FILES['cover_photo']['tmp_name']
-    );
-
-    finfo_close($file_info);
-
-    if (!isset($allowed_types[$file_type])) {
-        die("Only JPG, PNG and WEBP images are allowed.");
-    }
-
-    // Prepare additional photos
     $additional_uploads = [];
-    $additional_files = $_FILES['additional_photos'] ?? null;
 
     if (
-        $additional_files !== null &&
-        isset($additional_files['name']) &&
-        is_array($additional_files['name'])
+        isset($_FILES['additional_photos']) &&
+        !empty($_FILES['additional_photos']['name'][0])
     ) {
-        $total_photos = count($additional_files['name']);
+
+        $total_photos = count($_FILES['additional_photos']['name']);
 
         if ($total_photos > 5) {
-            die("You can upload a maximum of 5 additional photos.");
+            throw new Exception("You can upload a maximum of 5 additional photos.");
         }
 
         for ($i = 0; $i < $total_photos; $i++) {
 
-            // Ignore empty file selections
-            if ($additional_files['error'][$i] == UPLOAD_ERR_NO_FILE) {
+            if ($_FILES['additional_photos']['error'][$i] === UPLOAD_ERR_NO_FILE) {
                 continue;
             }
 
-            if ($additional_files['error'][$i] != UPLOAD_ERR_OK) {
-                die("There was an error uploading an additional photo.");
+            if ($_FILES['additional_photos']['error'][$i] !== UPLOAD_ERR_OK) {
+                throw new Exception("Additional photo upload failed.");
             }
 
-            // Check additional photo size
-            if (
-                $additional_files['size'][$i] <= 0 ||
-                $additional_files['size'][$i] > 5 * 1024 * 1024
-            ) {
-                die("Each additional photo must not exceed 5 MB.");
+            if ($_FILES['additional_photos']['size'][$i] > 5 * 1024 * 1024) {
+                throw new Exception("Each additional photo must be less than 5 MB.");
             }
 
-            // Check actual image type
-            $file_info = finfo_open(FILEINFO_MIME_TYPE);
+            $tmp_name = $_FILES['additional_photos']['tmp_name'][$i];
 
-            if ($file_info === false) {
-                die("Could not check an additional photo.");
+            $mime_type = mime_content_type($tmp_name);
+
+            if (!isset($allowed_types[$mime_type])) {
+                throw new Exception("Only JPG, PNG and WEBP photos are allowed.");
             }
 
-            $extra_type = finfo_file(
-                $file_info,
-                $additional_files['tmp_name'][$i]
-            );
-
-            finfo_close($file_info);
-
-            if (!isset($allowed_types[$extra_type])) {
-                die("Only JPG, PNG and WEBP images are allowed.");
-            }
-
-            // Store validated photo information
             $additional_uploads[] = [
-                'tmp_name' => $additional_files['tmp_name'][$i],
-                'extension' => $allowed_types[$extra_type]
+                'tmp_name' => $tmp_name,
+                'extension' => $allowed_types[$mime_type]
             ];
         }
     }
 
-    // Start database transaction
-    $uploaded_files = [];
+    // =====================================
+    // ADD OR UPDATE ACCOMMODATION
+    // =====================================
 
-    try {
+    if ($accommodation_id === 0) {
 
-        $conn->begin_transaction();
+        // ADD NEW PROPERTY
 
-        // Create upload folder if it does not exist
-        $upload_folder = "../uploads/properties/";
-
-        if (!is_dir($upload_folder)) {
-            if (!mkdir($upload_folder, 0755, true)) {
-                throw new Exception("Upload folder could not be created.");
-            }
-        }
-
-        // Generate unique cover photo name
-        $file_name = "property_" .
-                     bin2hex(random_bytes(16)) .
-                     "." . $allowed_types[$file_type];
-
-        $image_path = "uploads/properties/" . $file_name;
-        $uploaded_file = "../" . $image_path;
-
-        // Move cover photo
-        if (!move_uploaded_file(
-            $_FILES['cover_photo']['tmp_name'],
-            $uploaded_file
-        )) {
-            throw new Exception("Cover photo upload failed.");
-        }
-
-        $uploaded_files[] = $uploaded_file;
-
-        // Save accommodation details
         $sql = "INSERT INTO accommodation
         (
             owner_id,
@@ -286,7 +368,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             location,
             room_type,
             monthly_rent,
-            availabililty,
+            availability,
             full_address,
             property_type,
             facilities,
@@ -314,7 +396,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         $accommodation_id = $conn->insert_id;
 
-        // Save listing details
+        $stmt->close();
+
+        // ADD NEW LISTING
+
         $sql = "INSERT INTO listing
         (
             title,
@@ -340,12 +425,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         $stmt->execute();
 
-        // Save cover photo path in listing_images
-        $sql = "INSERT INTO listing_images
-        (accommodation_id, image_path)
-        VALUES (?, ?)";
+        $stmt->close();
 
-        $stmt = $conn->prepare($sql);
+        // SAVE COVER PHOTO
+
+        $stmt = $conn->prepare(
+            "INSERT INTO listing_images
+             (accommodation_id, image_path)
+             VALUES (?, ?)"
+        );
 
         $stmt->bind_param(
             "is",
@@ -355,59 +443,241 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         $stmt->execute();
 
-        // Save each additional photo
-        foreach ($additional_uploads as $photo) {
+        $stmt->close();
 
-            // Generate a unique photo name
-            $extra_file_name = "property_" .
-                               bin2hex(random_bytes(16)) .
-                               "." . $photo['extension'];
+    } else {
 
-            $extra_image_path = "uploads/properties/" . $extra_file_name;
-            $extra_uploaded_file = "../" . $extra_image_path;
+        // UPDATE EXISTING PROPERTY
 
-            // Move additional photo
-            if (!move_uploaded_file(
-                $photo['tmp_name'],
-                $extra_uploaded_file
-            )) {
-                throw new Exception("Additional photo upload failed.");
-            }
+        $sql = "UPDATE accommodation
+                SET property_name = ?,
+                    location = ?,
+                    room_type = ?,
+                    monthly_rent = ?,
+                    availability = ?,
+                    full_address = ?,
+                    property_type = ?,
+                    facilities = ?,
+                    contact = ?
+                WHERE accommodation_id = ?
+                AND owner_id = ?";
 
-            $uploaded_files[] = $extra_uploaded_file;
+        $stmt = $conn->prepare($sql);
 
-            // Save additional photo path in listing_images
+        $stmt->bind_param(
+            "sssdsssssii",
+            $property_name,
+            $location,
+            $room_type,
+            $monthly_rent,
+            $availability,
+            $full_address,
+            $property_type,
+            $facilities,
+            $contact,
+            $accommodation_id,
+            $owner_id
+        );
+
+        $stmt->execute();
+
+        $stmt->close();
+
+        // UPDATE EXISTING LISTING
+
+        if ($existing_property) {
+
+            $listing_id = $existing_property['listing_id'];
+
+            // REJECTED PROPERTY BECOMES PENDING AFTER UPDATE
+
+            $sql = "UPDATE listing
+                    SET title = ?,
+                        description = ?,
+                        image_url = ?,
+                        status = CASE
+                            WHEN status = 'Rejected' THEN 'Pending'
+                            ELSE status
+                        END
+                    WHERE listing_id = ?
+                    AND owner_id = ?";
+
             $stmt = $conn->prepare($sql);
 
             $stmt->bind_param(
-                "is",
-                $accommodation_id,
-                $extra_image_path
+                "sssii",
+                $property_name,
+                $description,
+                $image_path,
+                $listing_id,
+                $owner_id
             );
 
             $stmt->execute();
+
+            $stmt->close();
+
+        } else {
+
+            // CREATE LISTING IF IT DOES NOT EXIST
+
+            $sql = "INSERT INTO listing
+            (
+                title,
+                description,
+                image_url,
+                status,
+                created_date,
+                owner_id,
+                accommodation_id
+            )
+            VALUES (?, ?, ?, 'pending', NOW(), ?, ?)";
+
+            $stmt = $conn->prepare($sql);
+
+            $stmt->bind_param(
+                "sssii",
+                $property_name,
+                $description,
+                $image_path,
+                $owner_id,
+                $accommodation_id
+            );
+
+            $stmt->execute();
+
+            $stmt->close();
         }
 
-        // Save all database changes
-        $conn->commit();
+        // UPDATE COVER PHOTO PATH IF A NEW PHOTO WAS UPLOADED
 
-        // Return to owner dashboard
-        header("Location: ../frontend/owner_dashboard.html?success=1");
-        exit();
+        if ($cover_uploaded) {
 
-    } catch (Throwable $e) {
+            $stmt = $conn->prepare(
+                "UPDATE listing_images
+                 SET image_path = ?
+                 WHERE accommodation_id = ?
+                 AND image_path = ?"
+            );
 
-        // Undo database changes
-        $conn->rollback();
+            $stmt->bind_param(
+                "sis",
+                $image_path,
+                $accommodation_id,
+                $old_image_path
+            );
 
-        // Remove all uploaded photos if saving failed
-        foreach ($uploaded_files as $file) {
-            if (file_exists($file)) {
-                unlink($file);
+            $stmt->execute();
+
+            $updated_rows = $stmt->affected_rows;
+
+            $stmt->close();
+
+            if ($updated_rows === 0) {
+
+                $stmt = $conn->prepare(
+                    "INSERT INTO listing_images
+                     (accommodation_id, image_path)
+                     VALUES (?, ?)"
+                );
+
+                $stmt->bind_param(
+                    "is",
+                    $accommodation_id,
+                    $image_path
+                );
+
+                $stmt->execute();
+
+                $stmt->close();
             }
         }
-
-        die("Property could not be saved. Please try again.");
     }
+
+    // =====================================
+    // SAVE ADDITIONAL PHOTOS
+    // =====================================
+
+    foreach ($additional_uploads as $photo) {
+
+        $extra_file_name = "property_" .
+                           bin2hex(random_bytes(16)) .
+                           "." . $photo['extension'];
+
+        $extra_image_path = "uploads/properties/" . $extra_file_name;
+
+        $extra_destination = $upload_directory . $extra_file_name;
+
+        if (!move_uploaded_file(
+            $photo['tmp_name'],
+            $extra_destination
+        )) {
+            throw new Exception("Additional photo upload failed.");
+        }
+
+        $uploaded_files[] = $extra_destination;
+
+        $stmt = $conn->prepare(
+            "INSERT INTO listing_images
+             (accommodation_id, image_path)
+             VALUES (?, ?)"
+        );
+
+        $stmt->bind_param(
+            "is",
+            $accommodation_id,
+            $extra_image_path
+        );
+
+        $stmt->execute();
+
+        $stmt->close();
+    }
+
+    // =====================================
+    // COMMIT DATABASE CHANGES
+    // =====================================
+
+    $conn->commit();
+
+    // =====================================
+    // DELETE OLD COVER PHOTO AFTER SUCCESSFUL UPDATE
+    // =====================================
+
+    if (
+        $accommodation_id > 0 &&
+        $cover_uploaded &&
+        !empty($old_image_path)
+    ) {
+
+        $old_file = "../" . $old_image_path;
+
+        if (file_exists($old_file)) {
+            unlink($old_file);
+        }
+    }
+
+    // =====================================
+    // REDIRECT AFTER SUCCESS
+    // =====================================
+
+    header("Location: ../frontend/my_properties.html?success=1");
+    exit();
+
+} catch (Throwable $e) {
+
+    // Undo database changes
+    $conn->rollback();
+
+    // Remove newly uploaded photos if saving failed
+    foreach ($uploaded_files as $file) {
+
+        if (file_exists($file)) {
+            unlink($file);
+        }
+    }
+
+    die("Property could not be saved: " . htmlspecialchars($e->getMessage()));
 }
+
 ?>
